@@ -1,0 +1,17 @@
+apiVersion: v2
+name: app-ecommerce-ui
+description: A Helm chart for deploying the Ecommerce React UI application on AKS
+type: application
+version: 1.0.0
+appVersion: "0.1.0"
+keywords:
+  - ecommerce
+  - react
+  - ui
+  - frontend
+home: https://yourdomain.com
+sources:
+  - https://dev.azure.com/sashuklak/NAGP2025/_git/app-ecommerce-ui
+maintainers:
+  - name: Your Name
+    email: your.email@yourdomain.com

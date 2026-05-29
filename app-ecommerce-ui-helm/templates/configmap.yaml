@@ -1,0 +1,70 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "app-ecommerce-ui.fullname" . }}-nginx
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "app-ecommerce-ui.labels" . | nindent 4 }}
+data:
+  default.conf: |
+    # Nginx configuration for React SPA with routing and API proxy
+    # Note: Upstream API is external, not proxied through nginx
+
+    server {
+        listen 80;
+        server_name _;
+
+        # Health check endpoint
+        location /health {
+            access_log off;
+            return 200 "OK\n";
+            add_header Content-Type text/plain;
+        }
+
+        # React app
+        location / {
+            root /usr/share/nginx/html;
+            index index.html index.htm;
+            
+            # SPA routing
+            try_files $uri $uri/ /index.html;
+            
+            # Cache control for index.html
+            location = /index.html {
+                add_header Cache-Control "no-cache, no-store, must-revalidate";
+                add_header Pragma "no-cache";
+                add_header Expires "0";
+            }
+
+            # Cache control for static assets
+            location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+                add_header Cache-Control "public, max-age=31536000, immutable";
+                expires 1y;
+            }
+        }
+
+        # API Gateway proxy (external endpoint)
+        location /api/ {
+            # Direct call to external API - React app will handle this from browser
+            # This location is a placeholder for future use
+            return 404;
+        }
+
+        # Gzip compression
+        gzip on;
+        gzip_vary on;
+        gzip_min_length 1000;
+        gzip_types text/plain text/css text/xml text/javascript 
+                   application/x-javascript application/xml+rss 
+                   application/json application/javascript;
+
+        # Security headers
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-XSS-Protection "1; mode=block" always;
+        add_header Referrer-Policy "no-referrer-when-downgrade" always;
+
+        client_max_body_size 100M;
+        access_log /var/log/nginx/access.log;
+        error_log /var/log/nginx/error.log warn;
+    }

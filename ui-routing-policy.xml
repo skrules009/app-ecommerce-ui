@@ -1,0 +1,53 @@
+<policies>
+  <inbound>
+    <base />
+    
+    <!-- Remove /ui prefix before forwarding to backend -->
+    <!-- Example: /ui/index.html becomes /index.html -->
+    <!-- Example: /ui/static/js/main.js becomes /static/js/main.js -->
+    <rewrite-uri template="/{remainder:path=}" copy-unmatched-params="true" />
+    
+    <!-- Set backend service -->
+    <set-backend-service base-url="http://20.228.90.59" />
+    
+    <!-- Add CORS support for browser -->
+    <cors allow-credentials="false">
+      <allowed-origins>
+        <origin>*</origin>
+      </allowed-origins>
+      <allowed-methods>
+        <method>GET</method>
+        <method>POST</method>
+        <method>PUT</method>
+        <method>DELETE</method>
+        <method>OPTIONS</method>
+        <method>HEAD</method>
+      </allowed-methods>
+      <allowed-headers>
+        <header>*</header>
+      </allowed-headers>
+      <expose-headers>
+        <header>*</header>
+      </expose-headers>
+    </cors>
+    
+  </inbound>
+  
+  <backend>
+    <base />
+  </backend>
+  
+  <outbound>
+    <base />
+    
+    <!-- Ensure proper content types are preserved -->
+    <set-header name="Cache-Control" exists-action="skip">
+      <value>public, max-age=3600</value>
+    </set-header>
+    
+  </outbound>
+  
+  <on-error>
+    <base />
+  </on-error>
+</policies>

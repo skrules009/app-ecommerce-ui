@@ -1,0 +1,156 @@
+# Default values for app-ecommerce-ui Helm chart
+
+# Namespace where the UI will be deployed
+namespace: ui
+
+# Number of replicas
+replicaCount: 2
+
+# Image configuration
+image:
+  repository: nagpcontainer.azurecr.io/app-ecommerce-ui
+  pullPolicy: Always
+  tag: latest
+
+# Image pull secrets for private ACR
+imagePullSecrets:
+  - name: acr-secret
+
+# Service configuration
+service:
+  type: LoadBalancer  # Use LoadBalancer for public access
+  port: 80
+  targetPort: 80
+  # For NodePort (if not using LoadBalancer):
+  # type: NodePort
+  # nodePort: 30080
+
+# Ingress configuration for public access
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  
+  hosts:
+    - host: yourdomain.com
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: www.yourdomain.com
+      paths:
+        - path: /
+          pathType: Prefix
+  
+  tls:
+    - secretName: ui-tls
+      hosts:
+        - yourdomain.com
+        - www.yourdomain.com
+
+# Resource limits and requests
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+# Autoscaling configuration
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+# Pod configuration
+podAnnotations: {}
+podSecurityContext: {}
+
+# Container security context
+securityContext: {}
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity: {}
+
+# Health check configuration
+healthCheck:
+  enabled: true
+  liveness:
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# Environment variables for React app
+env:
+  # API Configuration
+  REACT_APP_API_GATEWAY: "https://20.228.90.59"
+  REACT_APP_APIM_GATEWAY: "https://20.228.90.59"
+  
+  # Service URLs (can be overridden via Helm)
+  REACT_APP_CATALOG_API: "https://20.228.90.59/api"
+  REACT_APP_CART_API: "https://20.228.90.59/api"
+  REACT_APP_ORDER_API: "https://20.228.90.59/api"
+  REACT_APP_PAYMENT_API: "https://20.228.90.59/api"
+  REACT_APP_INVENTORY_API: "https://20.228.90.59/api"
+  REACT_APP_SEARCH_API: "https://20.228.90.59/api"
+  REACT_APP_CUSTOMER_API: "https://20.228.90.59/api"
+    
+  # Azure B2C Configuration
+  REACT_APP_CLIENT_ID: "a5b6ea93-a1d4-4043-855d-9dcf936a96f4"
+  REACT_APP_AUTHORITY: "https://login.microsoftonline.com/33534a46-95bb-4d9b-bb5a-0e633778e553/v2.0"
+  REACT_APP_REDIRECT_URI: "https://20.228.90.59"  # Frontend URL - UPDATE THIS
+  REACT_APP_LOGOUT_REDIRECT_URI: "https://20.228.90.59"  # Frontend URL - UPDATE THIS
+  REACT_APP_SCOPES: "api://33534a46-95bb-4d9b-bb5a-0e633778e553/nagp-backend-api-prod/access"
+  
+  # Feature Flags
+  REACT_APP_USE_APIM: "true"
+  REACT_APP_USE_API_GATEWAY: "true"
+  
+  # Application Settings
+  REACT_APP_APP_NAME: "Ecommerce Solutions"
+  REACT_APP_VERSION: "0.1.0"
+  REACT_APP_SUPPORT_EMAIL: "support@yourdomain.com"
+
+# Secrets (use with caution - prefer K8s secrets)
+# secrets:
+#   REACT_APP_APIM_SUBSCRIPTION_KEY: "your-subscription-key"
+
+# ConfigMap configuration
+configMap:
+  enabled: true
+  name: app-ecommerce-ui-config
+
+# Service Account
+serviceAccount:
+  create: true
+  name: app-ecommerce-ui
+
+# Security Policy
+podSecurityPolicy:
+  enabled: false
+
+# Network Policy
+networkPolicy:
+  enabled: false
+
+# Logging
+logging:
+  enabled: true
+  level: "info"

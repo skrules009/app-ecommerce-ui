@@ -1,0 +1,39 @@
+ - stage: Deploy
+    displayName: 'Deploy to Azure'
+    dependsOn: Test
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: DeployJob
+        displayName: 'Deploy React App'
+        environment:
+          name: 'Production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@0
+                  inputs:
+                    buildType: 'current'
+                    downloadType: 'single'
+                    artifactName: 'react-app-build'
+                    downloadPath: '$(System.ArtifactsDirectory)'
+                  displayName: 'Download Build Artifacts'
+
+                - task: AzureFileCopy@4
+                  inputs:
+                    SourcePath: '$(System.ArtifactsDirectory)/**'
+                    azureSubscription: '$(AzureSubscription)'
+                    Destination: 'AzureBlob'
+                    storage: '$(StorageAccountName)'
+                    ContainerName: '$web'
+                  displayName: 'Deploy to Azure Storage'
+                  condition: and(succeeded(), ne(variables['AzureSubscription'], ''))
+
+                - task: AzureAppServiceSettings@1
+                  inputs:
+                    azureSubscription: '$(AzureSubscription)'
+                    appName: '$(AppServiceName)'
+                    resourceGroupName: '$(ResourceGroupName)'
+                    slotName: 'production'
+                  displayName: 'Configure App Service'
+                  condition: and(succeeded(), ne(variables['AzureSubscription'], ''))
